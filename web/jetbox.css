@@ -1073,16 +1073,16 @@
  */
 
 :scope[data-theme="dark"] {
-  /* ── Base Palette Overrides (AGY Dark Mode) ──
+  /* ── Base Palette Overrides (AGY AMOLED Dark Mode) ──
      Override base palette variables so ALL
      components referencing them update together.
      ─────────────────────────────────────────── */
 
   --sdk-color-white: #ffffff;
   --sdk-color-black: #000000;
-  --sdk-color-surface: #191919;
-  --sdk-color-surface-alt: #151515;
-  --sdk-color-canvas: #101010;
+  --sdk-color-surface: #0a0a0a;
+  --sdk-color-surface-alt: #050505;
+  --sdk-color-canvas: #000000;
   --sdk-color-border-base: rgba(255, 255, 255, 0.08);
   --sdk-color-border-light: rgba(255, 255, 255, 0.05);
   --sdk-color-border-dark: rgba(255, 255, 255, 0.14);
@@ -1099,17 +1099,17 @@
   --sdk-primary-active: #0062a3;
   --sdk-primary-light: rgba(0, 122, 204, 0.18);
 
-  --sdk-secondary-color: #272727;
-  --sdk-secondary-hover: #303030;
-  --sdk-secondary-active: #383838;
+  --sdk-secondary-color: #161616;
+  --sdk-secondary-hover: #202020;
+  --sdk-secondary-active: #282828;
 
   /* ── Backgrounds ─────────────────────────── */
 
-  --sdk-background-base: #151515;
-  --sdk-background-primary: #191919;
-  --sdk-background-secondary: #151515;
-  --sdk-background-tertiary: #272727;
-  --sdk-background-viewport: #101010;
+  --sdk-background-base: #000000;
+  --sdk-background-primary: #0a0a0a;
+  --sdk-background-secondary: #050505;
+  --sdk-background-tertiary: #161616;
+  --sdk-background-viewport: #000000;
 
   /* ── Text ────────────────────────────────── */
 
@@ -1123,32 +1123,32 @@
 
   /* ── Toolbar ─────────────────────────────── */
 
-  --sdk-toolbar-bg: #191919;
+  --sdk-toolbar-bg: #000000;
   --sdk-toolbar-border: var(--sdk-color-border-base);
-  --sdk-toolbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --sdk-toolbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 
   /* ── Sidebar ─────────────────────────────── */
 
-  --sdk-sidebar-bg: #191919;
+  --sdk-sidebar-bg: #000000;
   --sdk-sidebar-border: var(--sdk-color-border-base);
-  --sdk-sidebar-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --sdk-sidebar-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
 
   /* ── Base Buttons ────────────────────────── */
 
   --sdk-button-bg: transparent;
   --sdk-button-border: transparent;
   --sdk-button-text: var(--sdk-color-text-base);
-  --sdk-button-hover-bg: #272727;
+  --sdk-button-hover-bg: #161616;
 
   /* ── Nav / Zoom Buttons ──────────────────── */
 
   --sdk-nav-button-bg: transparent;
   --sdk-nav-button-border: transparent;
   --sdk-nav-button-color: var(--sdk-color-text-muted);
-  --sdk-nav-button-hover-bg: #272727;
+  --sdk-nav-button-hover-bg: #161616;
   --sdk-nav-button-hover-color: var(--sdk-color-text-base);
-  --sdk-nav-button-active-bg: #303030;
-  --sdk-nav-input-bg: #141414;
+  --sdk-nav-button-active-bg: #202020;
+  --sdk-nav-input-bg: #0a0a0a;
   --sdk-nav-input-color: var(--sdk-color-text-base);
 
   /* ── Action Buttons (AGY Ghost/Secondary) ── */
@@ -1156,27 +1156,27 @@
   --sdk-action-button-bg: transparent;
   --sdk-action-button-border: transparent;
   --sdk-action-button-color: var(--sdk-color-text-muted);
-  --sdk-action-button-hover-bg: #272727;
+  --sdk-action-button-hover-bg: #161616;
   --sdk-action-button-hover-color: var(--sdk-color-text-base);
   --sdk-action-button-hover-border: transparent;
-  --sdk-action-button-active-bg: #272727;
+  --sdk-action-button-active-bg: #161616;
   --sdk-action-button-active-border: transparent;
   --sdk-action-button-active-color: var(--sdk-color-text-base);
 
   /* ── Search ──────────────────────────────── */
 
-  --sdk-search-bg: #141414;
+  --sdk-search-bg: #0a0a0a;
   --sdk-search-border: var(--sdk-color-border-base);
   --sdk-search-color: var(--sdk-color-text-base);
   --sdk-search-placeholder: #666666;
-  --sdk-search-focus-bg: #141414;
+  --sdk-search-focus-bg: #0a0a0a;
   --sdk-search-focus-border: rgba(0, 122, 204, 0.6);
   --sdk-search-focus-ring: rgba(0, 122, 204, 0.2);
   --sdk-search-icon-color: #666666;
 
   /* ── Inputs ──────────────────────────────── */
 
-  --sdk-input-bg: #141414;
+  --sdk-input-bg: #0a0a0a;
   --sdk-input-border: var(--sdk-color-border-base);
   --sdk-input-text: var(--sdk-color-text-base);
   --sdk-input-placeholder: #666666;

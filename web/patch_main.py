@@ -39,6 +39,47 @@ def patch_terminal_not_found(content):
     return patched, True
 
 
+def patch_amoled_dark_theme(content):
+    """Switch the default dark theme seed, Default Dark preset, and pure-black sidebar to AMOLED #000000."""
+    changed = False
+
+    # 1. Default dark theme seed: SY={background:"#101010",foreground:"#cccccc",primary:"#007acc"}
+    seed_pattern = re.compile(
+        r'(background:"#F9F9F9",foreground:"#101010",primary:"#007acc"\},[A-Za-z0-9_$]+=\{background:)"#101010"(,foreground:"#cccccc",primary:"#007acc"\})'
+    )
+    if seed_pattern.search(content):
+        content = seed_pattern.sub(r'\1"#000000"\2', content, count=1)
+        changed = True
+        print("[web-patch] Patched default dark theme seed background to AMOLED #000000")
+
+    # 2. Settings Appearance preset: "Default Dark":{background:"#101010",foregroundOverride:"#cccccc"
+    preset_pattern = re.compile(
+        r'("Default Dark":\{background:)"#101010"(,foregroundOverride:"#cccccc")'
+    )
+    if preset_pattern.search(content):
+        content = preset_pattern.sub(r'\1"#000000"\2', content, count=1)
+        changed = True
+        print("[web-patch] Patched 'Default Dark' theme preset to AMOLED #000000")
+
+    # 3. Make --sidebar pure #000000 too when active dark background is pure black (#000000)
+    sidebar_pattern = re.compile(
+        r'([A-Za-z0-9_$]+)=`color-mix\(in srgb, \$\{([A-Za-z0-9_$]+)\} \$\{([A-Za-z0-9_$]+)\}, \$\{([A-Za-z0-9_$]+)\}\)`;'
+        r'document\.documentElement\.style\.setProperty\("--sidebar",\1\);'
+    )
+    sm = sidebar_pattern.search(content)
+    if sm and 'setProperty("--sidebar",h==="#000000"' not in content:
+        q_var = sm.group(1)
+        rep = sm.group(0).replace(
+            f'setProperty("--sidebar",{q_var});',
+            f'setProperty("--sidebar",h==="#000000"?"#000000":{q_var});',
+        )
+        content = content[:sm.start()] + rep + content[sm.end():]
+        changed = True
+        print("[web-patch] Patched --sidebar to use pure #000000 in AMOLED dark mode")
+
+    return content, changed
+
+
 def patch_main(file_path):
     if not os.path.isfile(file_path):
         print(f"[web-patch] file not found: {file_path}", file=sys.stderr)
@@ -115,6 +156,10 @@ def patch_main(file_path):
 
     content, term_ok = patch_terminal_not_found(content)
     if term_ok:
+        changed = True
+
+    content, amoled_ok = patch_amoled_dark_theme(content)
+    if amoled_ok:
         changed = True
 
     if changed:

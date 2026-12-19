@@ -6,7 +6,7 @@ import android.webkit.WebView;
 
 /**
  * Three user modes (system/dark/light) collapse to two real themes:
- * dark #101010 and light #ffffff. Thin facade over the theme helpers.
+ * dark #000000 (AMOLED) and light #ffffff. Thin facade over the theme helpers.
  */
 public final class ThemeManager {
 

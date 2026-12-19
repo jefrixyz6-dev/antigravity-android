@@ -8387,7 +8387,7 @@
   --ease-cubic-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 :root {
-  --background: #101010;
+  --background: #000000;
   --foreground: #cccccc;
   --primary: #007acc;
   --primary-foreground: #ffffff;
@@ -8398,17 +8398,17 @@
   --code-foreground: #d7ba7d;
   --vscode-editor-findMatchBackground: #ea5c0054;
   --vscode-editor-findMatchHighlightBackground: #528bff3d;
-  --secondary: #272727;
+  --secondary: #1a1a1a;
   --secondary-foreground: #9d9d9d;
-  --muted: #151515;
+  --muted: #0a0a0a;
   --muted-foreground: #6e6e6e;
   --placeholder: #484848;
-  --border: #191919;
-  --card: #191919;
-  --card-border: #222222;
-  --sidebar: #151515;
-  --sidebar-secondary: #1b1b1b;
-  --sidebar-muted: #151515;
+  --border: #141414;
+  --card: #0c0c0c;
+  --card-border: #1c1c1c;
+  --sidebar: #000000;
+  --sidebar-secondary: #121212;
+  --sidebar-muted: #080808;
 }
 :root, .vscode-light {
   --focus-ring-offset-color: rgb(0 0 0 / 0.20);

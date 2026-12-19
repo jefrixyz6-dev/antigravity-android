@@ -135,6 +135,10 @@ web/
 3. **Монохроматизация логотипа Eza**:
    - Upstream-логотип Antigravity содержит жестко зашитый многоцветный SVG (`mask0_6153_71`).
    - Патчер заменяет тело компонента `var Eza=...` на монохромный плоский SVG, использующий CSS-токены `text-[#9AA0A6]` (тёмная тема) и `text-[#5F6368]` (светлая тема).
+4. **AMOLED Dark Theme (`patch_amoled_dark_theme`)**:
+   - Переключает базовый dark seed (`SY`), пресет `Default Dark` и `--sidebar` (при `#000000`) на чисто чёрный цвет `#000000` для AMOLED-экранов (согласовано с `:root` в `index.html`, `compiled_tailwind.css` и `jetbox.css`).
+5. **Защита от бесконечного переподключения терминала (`patch_terminal_reconnect`)**:
+   - Предотвращает цикл `Connection lost. Reconnecting...` при получении `ConnectError` `not_found` (`code === 5`).
 
 ---
 
