@@ -9,6 +9,7 @@ import argparse
 import io
 import os
 import shutil
+import struct
 import sys
 import tarfile
 import tempfile
@@ -20,6 +21,121 @@ TRIM_PREFIXES = (
     "share/info/",
     "libexec/installed-tests/",
 )
+
+TERMUX_LIB_RUNPATH = b"/data/data/com.termux/files/usr/lib"
+AGY_FALLBACK_LIB = b"/data/user/0/com.agy/files/usr/lib"
+BASH_RODATA_REPLS = (
+    (b"/data/data/com.termux/files/usr/etc/profile\x00", b"/data/user/0//com.agy/files/usr/etc/profile\x00"),
+    (b"/data/data/com.termux/files/usr/etc/bash.bashrc\x00", b"/data/user/0//com.agy/files/usr/etc/bash.bashrc\x00"),
+)
+
+
+def _patch_single_elf(path, rel_path):
+    if os.path.islink(path) or not os.path.isfile(path):
+        return False
+    try:
+        with open(path, "rb") as f:
+            hdr = f.read(64)
+            if len(hdr) < 64 or hdr[:4] != b"\x7fELF" or hdr[4] != 2 or hdr[5] != 1:
+                return False
+            f.seek(0)
+            data = bytearray(f.read())
+    except OSError:
+        return False
+
+    e_shoff = struct.unpack_from("<Q", data, 40)[0]
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 58)
+    if e_shoff == 0 or e_shnum == 0 or e_shstrndx >= e_shnum:
+        return False
+    sections = [struct.unpack_from("<IIQQQQIIQQ", data, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+    shstr_off = sections[e_shstrndx][4]
+
+    def get_str(tbl_off, idx):
+        end = data.find(b"\x00", tbl_off + idx)
+        return bytes(data[tbl_off + idx:end]) if end != -1 else b""
+
+    sec_by_name = {get_str(shstr_off, sh[0]).decode("latin1"): sh for sh in sections}
+    changed = False
+
+    norm = rel_path.replace("\\", "/").lstrip("./")
+    parts = norm.split("/")
+    if len(parts) == 2 and parts[0] == "bin":
+        target_lib = b"$ORIGIN/../lib"
+    elif len(parts) == 2 and parts[0] == "lib":
+        target_lib = b"$ORIGIN"
+    else:
+        target_lib = AGY_FALLBACK_LIB
+
+    if ".dynamic" in sec_by_name and ".dynstr" in sec_by_name:
+        dyn, dynstr = sec_by_name[".dynamic"], sec_by_name[".dynstr"]
+        ds_off = dynstr[4]
+        refs, entries = set(), []
+        for pos in range(dyn[4], dyn[4] + dyn[5], 16):
+            tag, val = struct.unpack_from("<qQ", data, pos)
+            if tag == 0:
+                break
+            if tag in (1, 14, 15, 29):
+                refs.add(val)
+                if tag in (15, 29):
+                    cur = get_str(ds_off, val)
+                    if TERMUX_LIB_RUNPATH in cur:
+                        entries.append((tag, val, cur))
+        if entries:
+            if ".dynsym" in sec_by_name:
+                sym = sec_by_name[".dynsym"]
+                for pos in range(sym[4], sym[4] + sym[5], sym[9]):
+                    refs.add(struct.unpack_from("<I", data, pos)[0])
+            if ".gnu.version_r" in sec_by_name:
+                vr = sec_by_name[".gnu.version_r"]
+                pos = vr[4]
+                while pos < vr[4] + vr[5]:
+                    _, vn_cnt, vn_file, vn_aux, vn_next = struct.unpack_from("<HHIII", data, pos)
+                    refs.add(vn_file)
+                    apos = pos + vn_aux
+                    for _ in range(vn_cnt):
+                        _, _, _, vna_name, vna_next = struct.unpack_from("<IHHII", data, apos)
+                        refs.add(vna_name)
+                        if vna_next == 0:
+                            break
+                        apos += vna_next
+                    if vn_next == 0:
+                        break
+                    pos += vn_next
+            for _, val, cur in entries:
+                if any(val < r <= val + len(cur) for r in refs):
+                    continue
+                new_segs = []
+                for seg in cur.split(b":"):
+                    s2 = seg.replace(TERMUX_LIB_RUNPATH, target_lib)
+                    if s2 not in new_segs:
+                        new_segs.append(s2)
+                rep = b":".join(new_segs)
+                if len(rep) <= len(cur):
+                    data[ds_off + val:ds_off + val + len(cur)] = rep + b"\x00" * (len(cur) - len(rep))
+                    changed = True
+
+    if norm == "bin/bash":
+        for old, new in BASH_RODATA_REPLS:
+            idx = data.find(old)
+            if idx != -1:
+                data[idx:idx + len(old)] = new
+                changed = True
+
+    if changed:
+        with open(path, "wb") as f:
+            f.write(data)
+    return changed
+
+
+def patch_bootstrap_elfs(dest):
+    patched = 0
+    for root, _, files in os.walk(dest):
+        for fn in files:
+            full = os.path.join(root, fn)
+            rel = os.path.relpath(full, dest)
+            if _patch_single_elf(full, rel):
+                patched += 1
+    return patched
 
 
 def read_ar_members(deb_path):
@@ -220,6 +336,11 @@ def pack_bootstrap(zip_path, out_tar_gz, trim=True, extra_debs=None):
             for deb in extra_debs:
                 extract_deb_into_bootstrap(deb, dest, trim, new_sl_lines)
 
+        # Patch Termux ELF DT_RUNPATH ($ORIGIN/../lib for bin/*, $ORIGIN for lib/*)
+        # and bash startup profile/bashrc paths so bionic binaries link even without LD_LIBRARY_PATH.
+        patched_elfs = patch_bootstrap_elfs(dest)
+        print(f"[pack_bootstrap] Patched {patched_elfs} ELF binaries (DT_RUNPATH / bash startup paths)")
+
         # Write clean SYMLINKS.txt
         sl_out_path = os.path.join(dest, "SYMLINKS.txt")
         with open(sl_out_path, "w", encoding="utf-8") as f:
@@ -229,13 +350,13 @@ def pack_bootstrap(zip_path, out_tar_gz, trim=True, extra_debs=None):
               f"(pruned {pruned_files} doc/man files, ~{pruned_bytes / (1024 * 1024):.2f} MB)")
         print(f"[pack_bootstrap] Symlinks: {len(new_sl_lines)} total preserved")
 
-        # Create tar.gz archive
+        # Create tar.gz archive (GNU format for full compatibility with Toybox tar & Java TarExtractor)
         os.makedirs(os.path.dirname(os.path.abspath(out_tar_gz)), exist_ok=True)
         tmp_tar = out_tar_gz + ".tmp"
         if os.path.exists(tmp_tar):
             os.unlink(tmp_tar)
 
-        with tarfile.open(tmp_tar, "w:gz", compresslevel=9) as tar:
+        with tarfile.open(tmp_tar, "w:gz", compresslevel=9, format=tarfile.GNU_FORMAT) as tar:
             tar.add(dest, arcname=".")
 
         os.replace(tmp_tar, out_tar_gz)

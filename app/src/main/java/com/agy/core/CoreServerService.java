@@ -67,7 +67,7 @@ public final class CoreServerService extends Service {
             try {
                 // Give runtime environment a brief moment to stabilize
                 Thread.sleep(1500);
-                File daemonBin = new File(getFilesDir(), "usr/bin/agy-daemon");
+                File daemonBin = new File(getFilesDir(), "runtime/bin/agy-daemon");
                 if (daemonBin.canExecute()) {
                     Log.i(TAG, "Starting autonomous background daemon...");
                     ProcessBuilder pb = new ProcessBuilder(daemonBin.getAbsolutePath(), "start");
@@ -84,7 +84,7 @@ public final class CoreServerService extends Service {
 
     private void stopBackgroundDaemon() {
         try {
-            File daemonBin = new File(getFilesDir(), "usr/bin/agy-daemon");
+            File daemonBin = new File(getFilesDir(), "runtime/bin/agy-daemon");
             if (daemonBin.canExecute()) {
                 Log.i(TAG, "Stopping autonomous background daemon...");
                 ProcessBuilder pb = new ProcessBuilder(daemonBin.getAbsolutePath(), "stop");

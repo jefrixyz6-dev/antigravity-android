@@ -2,7 +2,7 @@
 # PREFIX is normally exported by the app; otherwise derive it from this file.
 if [ -z "${PREFIX:-}" ]; then
     _tlx_self="${BASH_SOURCE[0]:-$0}"
-    PREFIX="$(cd "$(dirname "$_tlx_self")/.." 2>/dev/null && pwd)"
+    PREFIX="$(cd -P "$(dirname "$_tlx_self")/.." 2>/dev/null && pwd -P)"
     unset _tlx_self
 fi
 export PREFIX
@@ -12,4 +12,10 @@ if [ -d "$PREFIX/etc/profile.d" ]; then
         [ -r "$_tlx_f" ] && . "$_tlx_f"
     done
     unset _tlx_f
+fi
+
+if [ -n "${BASH_VERSION:-}" ]; then
+    case "$-" in
+        *i*) [ -r "$PREFIX/etc/bash.bashrc" ] && . "$PREFIX/etc/bash.bashrc" ;;
+    esac
 fi
