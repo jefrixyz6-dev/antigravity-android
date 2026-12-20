@@ -4,6 +4,7 @@ dist/
 cache/
 *.apk
 *.dex
+!modules/core/shims/privilege/rish_shizuku.dex
 *.class
 
 # Archives and binaries
